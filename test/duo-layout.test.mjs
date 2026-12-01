@@ -31,12 +31,11 @@ test('Duo: native prepare adds the stylesheet only to the generated iOS assets, 
   }
 });
 
-
-test('Duo: home screen keeps the menu vertically centered on the internal display only', async () => {
+test('Native home centering applies to all viewport sizes and only the menu', async () => {
   const duo = await fs.readFile('ios/duo-game.css', 'utf8');
-  assert.match(duo, /\.app-shell:has\(> \.screen > #startButton\):has\(> \.screen > #recordsButton\) \{/);
-  assert.match(duo, /display: grid;/);
-  assert.match(duo, /place-items: center;/);
-  assert.match(duo, /\.app-shell:has\(> \.screen > #startButton\):has\(> \.screen > #recordsButton\) > \.screen \{/);
-  assert.match(duo, /width: min\(100%, 640px\);/);
+  const firstRule = duo.replace(/^\/\*[\s\S]*?\*\/\s*/, '').split('}')[0];
+  assert.equal(firstRule.trim(), '.app-shell > .screen:has(> #startButton):has(> #recordsButton) {\n  margin-block: auto;');
+  const app = await fs.readFile('public/app.js', 'utf8');
+  assert.equal((app.match(/id="startButton"/g) || []).length, 1);
+  assert.equal((app.match(/id="recordsButton"/g) || []).length, 1);
 });
