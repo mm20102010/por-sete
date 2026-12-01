@@ -3,6 +3,24 @@
    viewport midpoint, not the midpoint of the (possibly asymmetric) safe area. */
 @media (min-width: 820px) and (min-height: 600px) and (orientation: landscape),
        (min-width: 600px) and (min-height: 820px) and (orientation: portrait) {
+  .app-shell:has(> .screen > #startButton):has(> .screen > #recordsButton) {
+    --duo-top: max(20px, env(safe-area-inset-top));
+    --duo-right: max(16px, env(safe-area-inset-right));
+    --duo-bottom: max(24px, env(safe-area-inset-bottom));
+    --duo-left: max(16px, env(safe-area-inset-left));
+    width: 100%;
+    min-height: 100dvh;
+    max-width: none;
+    padding: var(--duo-top) var(--duo-right) var(--duo-bottom) var(--duo-left);
+    display: grid;
+    place-items: center;
+  }
+
+  .app-shell:has(> .screen > #startButton):has(> .screen > #recordsButton) > .screen {
+    width: min(100%, 640px);
+    margin: 0 auto;
+  }
+
   .app-shell:has(> .screen > .keyboard) {
     --duo-top: max(20px, env(safe-area-inset-top));
     --duo-right: max(16px, env(safe-area-inset-right));
