@@ -1,0 +1,127 @@
+/* Native-only game layout. The two minimum axes exclude the outer display,
+   ordinary iPhones and narrow Split View windows. Keep the crease at the
+   viewport midpoint, not the midpoint of the (possibly asymmetric) safe area. */
+@media (min-width: 820px) and (min-height: 600px) and (orientation: landscape),
+       (min-width: 600px) and (min-height: 820px) and (orientation: portrait) {
+  .app-shell:has(> .screen > .keyboard) {
+    --duo-top: max(20px, env(safe-area-inset-top));
+    --duo-right: max(16px, env(safe-area-inset-right));
+    --duo-bottom: max(24px, env(safe-area-inset-bottom));
+    --duo-left: max(16px, env(safe-area-inset-left));
+    width: 100%;
+    min-height: 100dvh;
+    padding: var(--duo-top) var(--duo-right) var(--duo-bottom) var(--duo-left);
+    align-items: stretch;
+  }
+
+  .screen:has(> .keyboard) {
+    display: grid;
+    height: calc(100dvh - var(--duo-top) - var(--duo-bottom));
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    gap: 8px;
+  }
+
+  .screen:has(> .keyboard) > .actions { display: contents; }
+  .screen:has(> .keyboard) > .game-header {
+    grid-area: status;
+    align-self: center;
+    margin: 0;
+  }
+  .screen:has(> .keyboard) > .number-display {
+    grid-area: number;
+    align-self: center;
+    margin: 0;
+    font-size: clamp(3rem, 9vw, 6rem);
+  }
+  .screen:has(> .keyboard) > .answer-display {
+    grid-area: answer;
+    min-height: 0;
+    padding: 6px 12px;
+  }
+  .screen:has(> .keyboard) > .precision-note {
+    grid-area: precision;
+    align-self: center;
+    margin: 0;
+  }
+  .screen:has(> .keyboard) > .keyboard {
+    grid-area: keys;
+    min-height: 0;
+    margin: 0;
+    gap: 6px;
+    grid-template-rows: repeat(4, minmax(44px, 1fr));
+    overflow: auto;
+  }
+  .screen:has(> .keyboard) .key { min-height: 44px; }
+  .screen:has(> .keyboard) .actions > .button {
+    min-height: 44px;
+    margin: 0;
+    padding: 6px 12px;
+  }
+  .screen:has(> .keyboard) #quitButton { grid-area: quit; }
+  .screen:has(> .keyboard) #submitButton { grid-area: submit; }
+}
+
+@media (min-width: 820px) and (min-height: 600px) and (orientation: landscape) {
+  .screen:has(> .keyboard) {
+    /* 32pt no-controls strip centered on the physical fold. */
+    grid-template-columns: minmax(0, calc(50vw - var(--duo-left) - 16px))
+                           minmax(0, calc(50vw - var(--duo-right) - 16px));
+    column-gap: 32px;
+    grid-template-rows: 52px 72px minmax(0, 1fr) 52px;
+    grid-template-areas: "status answer"
+                         "status precision"
+                         "number keys"
+                         "quit submit";
+  }
+  .screen:has(> .keyboard) > .keyboard {
+    height: 100%;
+    max-height: 340px;
+    align-self: center;
+  }
+}
+
+@media (min-width: 600px) and (min-height: 820px) and (orientation: portrait) {
+  .screen:has(> .keyboard) {
+    /* Three upper rows end 16pt before the fold; the lower rows start
+       16pt after it. The middle track accounts for the adjacent 8pt gaps. */
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 132px minmax(0, calc(50dvh - var(--duo-top) - 212px))
+                        48px 16px 44px 28px minmax(0, 1fr) 48px;
+    grid-template-areas: "status" "number" "quit" "."
+                         "answer" "precision" "keys" "submit";
+    justify-items: center;
+  }
+  .screen:has(> .keyboard) > :not(.actions),
+  .screen:has(> .keyboard) .actions > .button {
+    width: min(100%, 540px);
+  }
+}
+
+/* Keep game feedback in the status half without changing modal behavior. */
+@media (min-width: 820px) and (min-height: 600px) and (orientation: landscape) {
+  .app-shell:has(> .screen > .keyboard) ~ :is(#mistakeModal, #resumeModal) {
+    padding-left: max(18px, env(safe-area-inset-left));
+    padding-right: calc(50vw + 16px);
+  }
+}
+@media (min-width: 600px) and (min-height: 820px) and (orientation: portrait) {
+  .app-shell:has(> .screen > .keyboard) ~ :is(#mistakeModal, #resumeModal) {
+    padding-bottom: calc(50dvh + 16px);
+    padding-left: max(18px, env(safe-area-inset-left));
+    padding-right: max(18px, env(safe-area-inset-right));
+  }
+}
+@media (min-width: 820px) and (min-height: 600px) and (orientation: landscape),
+       (min-width: 600px) and (min-height: 820px) and (orientation: portrait) {
+  .app-shell:has(> .screen > .keyboard) ~ :is(#mistakeModal, #resumeModal) > .modal-card {
+    max-height: 100%;
+    overflow: auto;
+  }
+}

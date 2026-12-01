@@ -57,10 +57,13 @@ if (!errors.length) {
     'br.com.mmregistro.porsete.watchkitapp.complications',
     'WATCHOS_DEPLOYMENT_TARGET = 10.0',
     'IPHONEOS_DEPLOYMENT_TARGET = 15.0',
-    'MARKETING_VERSION = 1.0.0',
-    'CURRENT_PROJECT_VERSION = 1'
+    'MARKETING_VERSION = 1.0.0'
   ]) {
     if (!pbx.includes(token)) errors.push(`Xcode sem ${token}`);
+  }
+  const builds = [...pbx.matchAll(/^\s*CURRENT_PROJECT_VERSION\s*=\s*([^;\r\n]+);\s*$/gm)].map(match => match[1].trim());
+  if (builds.length !== 6 || builds.some(build => !/^[1-9]\d*$/.test(build)) || new Set(builds).size !== 1) {
+    errors.push('Xcode: CURRENT_PROJECT_VERSION deve ser um inteiro positivo e igual nas seis configuracoes nativas');
   }
   if (pbx.includes('br.com.mmregistro.dentes')) errors.push('bundle id do Dentes permaneceu');
 
