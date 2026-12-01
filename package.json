@@ -1,9 +1,9 @@
 {
   "name": "por-sete",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
-  "marketingVersion": "1.0.0",
+  "marketingVersion": "1.0.1",
   "scripts": {
     "test": "node --test test/*.test.mjs",
     "validate:repo": "node scripts/validate-release.mjs --repo",

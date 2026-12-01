@@ -56,10 +56,15 @@ if (!errors.length) {
     'br.com.mmregistro.porsete.watchkitapp',
     'br.com.mmregistro.porsete.watchkitapp.complications',
     'WATCHOS_DEPLOYMENT_TARGET = 10.0',
-    'IPHONEOS_DEPLOYMENT_TARGET = 15.0',
-    'MARKETING_VERSION = 1.0.0'
+    'IPHONEOS_DEPLOYMENT_TARGET = 15.0'
   ]) {
     if (!pbx.includes(token)) errors.push(`Xcode sem ${token}`);
+  }
+  const pkg = JSON.parse(read('package.json'));
+  const lock = JSON.parse(read('package-lock.json'));
+  const versions = [...pbx.matchAll(/^\s*MARKETING_VERSION\s*=\s*([^;\r\n]+);\s*$/gm)].map(match => match[1].trim());
+  if (!/^\d+\.\d+\.\d+$/.test(pkg.marketingVersion ?? '') || pkg.version !== pkg.marketingVersion || lock.version !== pkg.marketingVersion || lock.packages?.['']?.version !== pkg.marketingVersion || versions.length !== 6 || versions.some(version => version !== pkg.marketingVersion)) {
+    errors.push('Versao divergente: package.json, package-lock.json e seis configuracoes nativas devem usar a mesma versao X.Y.Z');
   }
   const builds = [...pbx.matchAll(/^\s*CURRENT_PROJECT_VERSION\s*=\s*([^;\r\n]+);\s*$/gm)].map(match => match[1].trim());
   if (builds.length !== 6 || builds.some(build => !/^[1-9]\d*$/.test(build)) || new Set(builds).size !== 1) {
