@@ -252,12 +252,12 @@ struct ContentView: View {
                     Picker(
                         settings.text("language"),
                         selection: Binding(
-                            get: { settings.language },
-                            set: { settings.language = $0 }
+                            get: { settings.languageMode },
+                            set: { settings.languageMode = $0 }
                         )
                     ) {
-                        ForEach(WatchLanguage.allCases) { language in
-                            Text(language.nativeName).tag(language)
+                        ForEach(WatchLanguage.ordered()) { language in
+                            Text(language == .auto ? settings.text("automatic") : language.nativeName).tag(language)
                         }
                     }
                 }
@@ -640,7 +640,7 @@ struct ContentView: View {
     }
 
     private func localized(_ value: String) -> String {
-        settings.language == .en ? value : value.replacingOccurrences(of: ".", with: ",")
+        value.replacingOccurrences(of: ".", with: settings.language.decimalSeparator)
     }
 
     private func startGame() {

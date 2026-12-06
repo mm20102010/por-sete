@@ -1,12 +1,12 @@
-const CACHE = 'por-sete-v18';
+const CACHE = 'por-sete-v19';
 const SHELL_KEY = '/__por_sete_shell_v17__';
 const ASSETS = [
-  '/styles.css?v=18',
-  '/app.js?v=18',
-  '/game-core.js?v=18',
-  '/platform.js?v=18',
-  '/i18n.js?v=18',
-  '/manifest.webmanifest?v=18',
+  '/styles.css?v=19',
+  '/app.js?v=19',
+  '/game-core.js?v=19',
+  '/platform.js?v=19',
+  '/i18n.js?v=19',
+  '/manifest.webmanifest?v=19',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/icons/apple-touch-icon.png'

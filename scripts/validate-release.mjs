@@ -98,7 +98,7 @@ if (!errors.length) {
         errors.push(`Localizable.xcstrings da complication sem chave: ${key}`);
         continue;
       }
-      for (const lang of ['pt', 'en', 'es']) {
+      for (const lang of ['pt', 'en', 'es', 'ja', 'zh-Hans', 'zh-Hant', 'ko', 'de', 'fr', 'it']) {
         const value = entry.localizations?.[lang]?.stringUnit?.value;
         if (typeof value !== 'string' || value.length === 0) {
           errors.push(`Localizable.xcstrings: ${key} sem tradução ${lang}`);

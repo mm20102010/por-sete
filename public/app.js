@@ -1,6 +1,6 @@
-import { GAME_RULES, GameEngine, formatAnswer, formatCorrectAnswer } from './game-core.js?v=18';
-import { getLaunchContext, isNativeApp, isStandaloneLaunch, shouldOfferInstall } from './platform.js?v=18';
-import { SUPPORTED_LANGUAGES, normalizeLanguage, translate } from './i18n.js?v=18';
+import { GAME_RULES, GameEngine, formatAnswer, formatCorrectAnswer } from './game-core.js?v=19';
+import { getLaunchContext, isNativeApp, isStandaloneLaunch, shouldOfferInstall } from './platform.js?v=19';
+import { SUPPORTED_LANGUAGES, matchLanguage, deviceLanguage, orderedLanguages, translate } from './i18n.js?v=19';
 
 const STORAGE_KEY = 'porSeteLeaderboardV2';
 const LAST_NAME_KEY = 'porSeteLastPlayerName';
@@ -30,7 +30,8 @@ const engine = new GameEngine();
 let animationFrame = 0;
 let activeLeaderboardDifficulty = 'beginner';
 let selectedAnswerMode = loadAnswerMode();
-let selectedLanguage = loadLanguage();
+let languageMode = loadLanguageMode();
+let selectedLanguage = languageMode === 'auto' ? deviceLanguage() : languageMode;
 let selectedMinimumDecimals = loadMinimumDecimals();
 
 function loadAnswerMode() {
@@ -59,19 +60,22 @@ function saveMinimumDecimals(value) {
   try { localStorage.setItem(MINIMUM_DECIMALS_KEY, String(parsed)); } catch (_) {}
 }
 
-function loadLanguage() {
+function loadLanguageMode() {
   try {
     const saved = localStorage.getItem(LANGUAGE_KEY);
-    if (saved && SUPPORTED_LANGUAGES[saved]) return saved;
+    if (saved === 'auto') return 'auto';
+    const matched = matchLanguage(saved);
+    if (matched) return matched;
   } catch (_) {}
-  return 'pt-BR';
+  return 'auto';
 }
 
 function saveLanguage(language) {
-  const normalized = normalizeLanguage(language);
-  selectedLanguage = normalized;
-  try { localStorage.setItem(LANGUAGE_KEY, normalized); } catch (_) {}
-  document.documentElement.lang = SUPPORTED_LANGUAGES[normalized].htmlLang;
+  const normalized = language === 'auto' ? 'auto' : matchLanguage(language);
+  if (!normalized) return;
+  languageMode = normalized;
+  selectedLanguage = languageMode === 'auto' ? deviceLanguage() : languageMode;
+  try { localStorage.setItem(LANGUAGE_KEY, languageMode); } catch (_) {}
   syncStaticTranslations();
 }
 
@@ -251,11 +255,13 @@ function renderDifficulty() {
 
     <div class="setting-block language-setting">
       <div class="setting-title">${t('language')}</div>
-      <div class="segmented language-tabs" id="languageTabs" role="group" aria-label="${t('language')}">
-        ${Object.entries(SUPPORTED_LANGUAGES).map(([key, value]) => `
-          <button type="button" data-language="${key}" class="${key === selectedLanguage ? 'active' : ''}" lang="${value.htmlLang}">${value.nativeLabel}</button>
-        `).join('')}
-      </div>
+      <select class="language-select" id="languageTabs" aria-label="${t('language')}">
+        <option value="auto" ${languageMode === 'auto' ? 'selected' : ''}>${t('automatic')}</option>
+        ${orderedLanguages().map(key => {
+          const value = SUPPORTED_LANGUAGES[key];
+          return `<option value="${key}" ${key === languageMode ? 'selected' : ''} lang="${value.htmlLang}">${value.nativeLabel}</option>`;
+        }).join('')}
+      </select>
     </div>
 
     <div class="setting-block answer-rule-setting" id="answerRuleSetting">
@@ -295,10 +301,8 @@ function renderDifficulty() {
     <button class="button button-secondary" id="backButton" type="button">${t('back')}</button>
   `);
 
-  document.getElementById('languageTabs').addEventListener('click', event => {
-    const button = event.target.closest('[data-language]');
-    if (!button) return;
-    saveLanguage(button.dataset.language);
+  document.getElementById('languageTabs').addEventListener('change', event => {
+    saveLanguage(event.target.value);
     renderDifficulty();
   });
 
@@ -778,7 +782,7 @@ window.addEventListener('pageshow', () => {
 if (!isNativeApp() && 'serviceWorker' in navigator) {
   window.addEventListener('load', async () => {
     try {
-      const registration = await navigator.serviceWorker.register('/sw.js?v=18', {
+      const registration = await navigator.serviceWorker.register('/sw.js?v=19', {
         scope: '/',
         updateViaCache: 'none'
       });
@@ -787,7 +791,7 @@ if (!isNativeApp() && 'serviceWorker' in navigator) {
   });
 }
 
-saveLanguage(selectedLanguage);
+syncStaticTranslations();
 renderMenu();
 
 window.PorSete = Object.freeze({

@@ -312,6 +312,19 @@ p { color: var(--muted); line-height: 1.5; text-align: center; }
   margin-bottom: 16px;
   padding-block: 12px;
 }
+.language-select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 10px 0;
+  padding: 8px 12px;
+  font: inherit;
+  color: #f8fafc;
+  background: #1e293b;
+  border: 1px solid #475569;
+  border-radius: 12px;
+}
 .language-tabs {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: 10px 0;

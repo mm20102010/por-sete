@@ -71,7 +71,7 @@ final class WatchGameEngine: ObservableObject {
     }
 
     func decimalKey(language: WatchLanguage) -> String {
-        language == .en ? "." : ","
+        language.decimalSeparator
     }
 
     func appendDigit(_ value: String) {
@@ -91,7 +91,7 @@ final class WatchGameEngine: ObservableObject {
     }
 
     func displayedInput(language: WatchLanguage) -> String {
-        language == .en ? input : input.replacingOccurrences(of: ".", with: ",")
+        input.replacingOccurrences(of: ".", with: language.decimalSeparator)
     }
 
     func elapsed(now: Date = Date()) -> TimeInterval {

@@ -10,10 +10,10 @@
   <meta name="apple-mobile-web-app-title" content="Por Sete">
   <meta name="format-detection" content="telephone=no">
   <title>Por Sete</title>
-  <link rel="manifest" href="/manifest.webmanifest?v=18">
+  <link rel="manifest" href="/manifest.webmanifest?v=19">
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
   <link rel="icon" href="/icons/icon-192.png" sizes="192x192">
-  <link rel="stylesheet" href="/styles.css?v=18">
+  <link rel="stylesheet" href="/styles.css?v=19">
 </head>
 <body>
   <main id="app" class="app-shell" aria-live="polite" data-startup-pending="1">
@@ -58,16 +58,27 @@
 
   <script>
     (function () {
-      var language = 'pt-BR';
-      try {
-        var saved = localStorage.getItem('porSeteLanguageV1');
-        if (saved === 'en' || saved === 'es' || saved === 'pt-BR') language = saved;
-      } catch (_) {}
-      var langCodes = { 'pt-BR': 'pt-BR', en: 'en', es: 'es' };
-      var loading = { 'pt-BR': 'Carregando…', en: 'Loading…', es: 'Cargando…' };
-      var error = { 'pt-BR': 'Não foi possível iniciar o app.', en: 'The app could not be started.', es: 'No se pudo iniciar la app.' };
-      var reload = { 'pt-BR': 'Recarregar', en: 'Reload', es: 'Recargar' };
-      document.documentElement.lang = langCodes[language];
+      var matchLanguage = function(value) {
+  const raw = String(value || '').trim().replace(/_/g, '-').toLowerCase();
+  const [language] = raw.split('-');
+  if (language === 'zh') {
+    if (raw.split('-').includes('hant')) return 'zh-TW';
+    if (raw.split('-').includes('hans')) return 'zh-CN';
+    return /(?:^|-)(?:tw|hk|mo)(?:-|$)/.test(raw) ? 'zh-TW' : 'zh-CN';
+  }
+  const mapped = {pt:'pt-BR', en:'en', es:'es', ja:'ja-JP', ko:'ko-KR', de:'de-DE', fr:'fr-FR', it:'it-IT'};
+  return Object.hasOwn(mapped,language) ? mapped[language] : null;
+};
+      var language = null;
+      try { language = matchLanguage(localStorage.getItem('porSeteLanguageV1')); } catch (_) {}
+      if (!language) {
+        var preferred = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
+        language = Array.from(preferred).map(matchLanguage).find(Boolean) || 'pt-BR';
+      }
+      var loading = {"ja-JP": "読み込み中…", "zh-CN": "正在加载…", "zh-TW": "載入中…", "ko-KR": "불러오는 중…", "de-DE": "Wird geladen…", "fr-FR": "Chargement…", "it-IT": "Caricamento…", "pt-BR": "Carregando…", "en": "Loading…", "es": "Cargando…"};
+      var error = {"ja-JP": "アプリを起動できませんでした。", "zh-CN": "无法启动应用。", "zh-TW": "無法啟動 App。", "ko-KR": "앱을 시작할 수 없습니다.", "de-DE": "Die App konnte nicht gestartet werden.", "fr-FR": "Impossible de démarrer l’application.", "it-IT": "Impossibile avviare l’app.", "pt-BR": "Não foi possível iniciar o app.", "en": "The app could not be started.", "es": "No se pudo iniciar la app."};
+      var reload = {"ja-JP": "再読み込み", "zh-CN": "重新加载", "zh-TW": "重新載入", "ko-KR": "다시 불러오기", "de-DE": "Neu laden", "fr-FR": "Recharger", "it-IT": "Ricarica", "pt-BR": "Recarregar", "en": "Reload", "es": "Recargar"};
+      document.documentElement.lang = language;
       var boot = document.getElementById('bootMessage');
       if (boot) boot.textContent = loading[language];
       window.__porSeteBootLocale = { language: language, error: error, reload: reload };
@@ -82,6 +93,6 @@
       }
     }, 4000);
   </script>
-  <script type="module" src="/app.js?v=18"></script>
+  <script type="module" src="/app.js?v=19"></script>
 </body>
 </html>
